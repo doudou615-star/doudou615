@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工头赚钱事业看板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        /* 密码验证页面 */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .login-box h2 {
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-align: center;
+        }
+        
+        .login-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .login-box button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            background: linear-gradient(90deg, #48dbfb, #ff9ff3);
+            color: #000;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        .login-box button:hover {
+            transform: scale(1.02);
+        }
+        
+        .login-box .error {
+            color: #ff6b6b;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .login-box .hint {
+            color: #a0a0a0;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        /* 主内容（默认隐藏） */
+        .main-content {
+            display: none;
+        }
+        
+        .main-content.show {
+            display: block;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-header h2 {
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .status-red { background: #ff6b6b; color: #fff; }
+        .status-yellow { background: #feca57; color: #333; }
+        .status-green { background: #1dd1a1; color: #fff; }
+        .status-gray { background: #576574; color: #fff; }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        
+        .task-list li:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+        
+        .task-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .task-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-icon {
+            font-size: 1.2em;
+        }
+        
+        .role {
+            font-size: 0.75em;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .role-main { background: #48dbfb; color: #000; }
+        .role-support { background: #ff9ff3; color: #000; }
+        
+        .summary {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .summary h3 {
+            margin-bottom: 20px;
+            color: #feca57;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+        
+        .money-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .money-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .money-card.invested {
+            border: 2px solid #ff6b6b;
+        }
+        
+        .money-card.profit {
+            border: 2px solid #1dd1a1;
+        }
+        
+        .money-card.roi {
+            border: 2px solid #feca57;
+        }
+        
+        .money-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .money-value.red { color: #ff6b6b; }
+        .money-value.green { color: #1dd1a1; }
+        .money-value.yellow { color: #feca57; }
+        
+        .money-label {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        
+        .money-note {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .progress-section {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .progress-label {
+            color: #feca57;
+            font-weight: bold;
+        }
+        
+        .progress-percent {
+            color: #48dbfb;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-milestone {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            .board {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 工头赚钱事业看板</h1>
+            <p>Super Individual · 超级个体 · 2026</p>
+        </header>
+        
+        <div class="summary">
+            <h3>📊 总体概览</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">业务板块</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">进行中</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">待启动</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">运营中</div>
+                </div>
+            </div>
+            
+            <div class="money-section">
+                <div class="money-card invested">
+                    <div class="money-label">💸 总投入</div>
+                    <div class="money-value red">$50</div>
+                    <div class="money-note">最后更新: 2026-01-31</div>
+                </div>
+                <div class="money-card profit">
+                    <div class="money-label">💰 总盈利</div>
+                    <div class="money-value green">$0</div>
+                    <div class="money-note">还没赚到钱 😢</div>
+                </div>
+                <div class="money-card roi">
+                    <div class="money-label">📈 年度目标</div>
+                    <div class="money-value yellow">$100,000</div>
+                    <div class="money-note">还需努力！💪</div>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-label">🎯 年度目标进度</span>
+                    <span class="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-milestone">
+                    <span>$0</span>
+                    <span>$50,000</span>
+                    <span>$100,000</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="board">
+            <!-- 炒币业务 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💰 炒币业务</h2>
+                    <span class="status status-red">待启动</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">📈</span> 行情监控/播报</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">⛓️</span> 链上数据分析</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📝</span> 交易策略记录</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📊</span> 仓位管理表</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 挖矿监控 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>⛏️ 挖矿监控</h2>
+                    <span class="status status-red">待启动</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">💎</span> 主流矿币价格</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">🏊</span> 矿池动态</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📊</span> 挖矿难度调整</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📰</span> 挖矿相关新闻</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 自媒体矩阵 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📱 自媒体矩阵</h2>
+                    <span class="status status-yellow">进行中</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">🎓</span> 教培抖音+视频号</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📝</span> 公众号×3</span>
+                        <span class="role role-support">兜兜执行</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">🤖</span> 抖音-AI前沿资讯</span>
+                        <span class="role role-support">兜兜全包</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📺</span> YouTube</span>
+                        <span class="role role-main">工头定方向</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">🐦</span> 推特-币圈KOL</span>
+                        <span class="role role-main">一起定调</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 漫剧制作平台 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎬 漫剧制作平台</h2>
+                    <span class="status status-red">开发中</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">📋</span> 产品需求</span>
+                        <span class="role role-main">工头定方向</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">🔧</span> 技术方案</span>
+                        <span class="role role-support">兜兜执行</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">💻</span> 开发执行</span>
+                        <span class="role role-support">兜兜执行</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">✅</span> 测试验收</span>
+                        <span class="role role-both">共同</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">🚀</span> 上线运营</span>
+                        <span class="role role-support">兜兜执行</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 鲁电学习中心 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏫 鲁电学习中心</h2>
+                    <span class="status status-green">运营中</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">📢</span> 招生文案</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📚</span> 课程梳理</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📈</span> 数据分析</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">💡</span> 运营建议</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 数据监控 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📡 数据监控体系</h2>
+                    <span class="status status-gray">日报</span>
+                </div>
+                <ul class="task-list">
+                    <li>
+                        <span class="task-name"><span class="task-icon">⏰</span> 币圈日报</span>
+                        <span class="role role-support">兜兜执行</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📅</span> 周盘点</span>
+                        <span class="role role-both">共同</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">📊</span> 推特监控</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                    <li>
+                        <span class="task-name"><span class="task-icon">⛏️</span> 挖矿数据</span>
+                        <span class="role role-support">兜兜辅助</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🤖 OpenClaw | 兜兜小助手 🦊 | 最后更新: 2026-01-31</p>
+        </div>
+    </div>
+    
+    <script>
+        // 密码验证
+        const CORRECT_PASSWORD = '兜兜是裤头';
+        
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const loginScreen = document.getElementById('loginScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (input === CORRECT_PASSWORD) {
+                // 密码正确，显示主内容
+                loginScreen.style.display = 'none';
+                mainContent.classList.add('show');
+                // 保存登录状态到本地存储
+                localStorage.setItem('board_logged_in', 'true');
+            } else {
+                // 密码错误
+                errorMsg.style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+        
+        // 回车键提交
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+        
+        // 检查是否已登录
+        if (localStorage.getItem('board_logged_in') === 'true') {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainContent').classList.add('show');
+        }
+    </script>
+</body>
+</html>
